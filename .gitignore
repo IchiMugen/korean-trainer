@@ -1,0 +1,6 @@
+.venv/
+backups/
+dist/
+__pycache__/
+*.pyc
+media/
