@@ -3,7 +3,7 @@
     python tests/cards_sim.py            # all cards, right and wrong answers
 For each card: render the front, answer (right / wrong) the way a user would, the card flips (pycmd 'ans'),
 the back renders and the main button grades. Checks: no JS errors, the flip happens, right -> ease3,
-wrong -> ease1 (choice/tiles) or a retry field (typing), theory -> ease3.
+wrong -> ease1 (choice/tiles) or a retry field (typing), theory -> ease4 (read once, never repeated).
 """
 from __future__ import annotations
 
@@ -36,7 +36,7 @@ function click(sel) { var b = document.querySelector(sel); if (b) b.click(); ret
 function back() {
   log('back:' + (document.querySelector('.et-res-title') || {}).textContent);
   if (document.getElementById('et-retry')) { log('retry'); return; }
-  var p = document.querySelector('.et-actions .et-btn-primary'); if (p) p.click(); else if (L.indexOf('ease3') < 0) log('no-primary');
+  var p = document.querySelector('.et-actions .et-btn-primary'); if (p) p.click(); else if (L.indexOf('ease3') < 0 && L.indexOf('ease4') < 0) log('no-primary');
 }
 show(Q);
 setTimeout(function () {
@@ -174,7 +174,7 @@ def main() -> int:
             log = run(page, exe, Path(td))
         ok = ("ans" in log and not any(str(x).startswith(("ERROR", "NO", "no-")) for x in log))
         if ok:
-            ok = "ease3" in log if (phase in (1, 8) or right) else ("ease1" in log or "retry" in log)
+            ok = ("ease4" in log) if phase == 1 else "ease3" in log if (phase == 8 or right) else ("ease1" in log or "retry" in log)
         return None if ok else f"FAIL {name}: {log}"
 
     from concurrent.futures import ThreadPoolExecutor
