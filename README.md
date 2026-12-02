@@ -22,9 +22,9 @@
    - [Git](https://git-scm.com/download/win).
 2. Скачай проект. Открой «Командную строку» и выполни:
    ```
-   git clone https://github.com/IchiMugen/korean-trainer.git "C:\Korean\Anki Trainer"
+   git clone https://github.com/IchiMugen/korean-trainer.git "C:\Anki\Korean"
    ```
-3. В папке `C:\Korean\Anki Trainer` запусти **setup.bat**. Он поставит нужные пакеты (несколько минут).
+3. В папке `C:\Anki\Korean` запусти **setup.bat**. Он поставит нужные пакеты (несколько минут).
 4. **Закрой Anki** и запусти **update.bat**. Он соберёт колоду с озвучкой (нужен интернет) и добавит её в Anki.
    Колода «Korean Trainer» получает свои настройки: 25 новых карточек в день.
 

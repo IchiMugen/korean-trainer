@@ -1,5 +1,5 @@
 # Korean Trainer (Anki) — правила проекта
-> Inherits from: `C:\vault\CLAUDE.md`. Образец: `C:\Romanian\Anki Trainer` и `C:\English\Anki Trainer` (общая система карточек).
+> Inherits from: `C:\vault\CLAUDE.md`. Образец: `C:\Anki\Romanian` и `C:\Anki\English` (общая система карточек).
 
 Корейский для **сына Серёжи** (Серёжа сам корейский не учил — помогает). Интересы: дорамы, аниме, K-pop.
 Отдельный проект по образцу румынского (2026-12-02): своя папка, своя колода «Korean Trainer».
@@ -32,6 +32,6 @@ update.bat = git pull + сборка + применение к его Anki + с�
 
 ## Команды
 - `python build_lessons.py --check` → `python build_lessons.py` → `python tests/cards_sim.py` (все карточки в headless Chrome, OK)
-- На этом компе своей .venv нет — запускать питоном румынского проекта: `C:\Romanian\Anki Trainer\.venv\Scripts\python.exe`.
+- На этом компе своей .venv нет — запускать питоном румынского проекта: `C:\Anki\Romanian\.venv\Scripts\python.exe`.
 - `.bat` — только ASCII и CRLF; логика в Python (`tools/`). media/ (озвучка) не в git — собирается на машине сына.
 - Колода у сына, не у Серёжи: `tools/apply_lessons.py` к коллекции Серёжи НЕ применять без его слова.
