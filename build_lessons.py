@@ -187,6 +187,9 @@ def _tts(say: str, voice: str) -> bytes:
     raise SystemExit(f"озвучка не получилась: {say!r}")
 
 
+_MADE = 0
+
+
 def audio(text, dialog: bool = False) -> str:
     lines = [_clean_say(t) for t in (text if isinstance(text, list) else [text])]
     lines = [l for l in lines if l]
@@ -197,6 +200,12 @@ def audio(text, dialog: bool = False) -> str:
     MEDIA.mkdir(exist_ok=True)
     path = MEDIA / name
     if not path.exists():
+        global _MADE
+        if _MADE == 0:
+            print("делаю озвучку (нужен интернет; первый раз — несколько минут)...", flush=True)
+        _MADE += 1
+        if _MADE % 25 == 0:
+            print(f"  озвучено {_MADE}...", flush=True)
         data = b"".join(_tts(l, VOICES[i % 2] if dialog else VOICES[0]) for i, l in enumerate(lines))
         path.write_bytes(data)
     return f"[sound:{name}]"
@@ -269,6 +278,7 @@ def main(argv):
         print(f"OK: {len(lessons)} уроков, {words} слов — все буквы пройдены к своему уроку, чтения по правилам")
         return
     global WORD_MODEL, TASK_MODEL
+    print("собираю колоду «Korean Trainer»...", flush=True)
     WORD_MODEL, TASK_MODEL = make_models(make_pool(lessons))
     notes = collect(lessons)
     deck = genanki.Deck(DECK_ID, DECK_NAME)

@@ -37,10 +37,12 @@ def anki_running() -> bool:
 
 
 def find_collection() -> Path:
-    found = sorted(Path(os.environ["APPDATA"], "Anki2").glob("*/collection.anki2"))
-    if len(found) != 1:
-        raise SystemExit(f"Найдено профилей: {len(found)}. Укажи путь к collection.anki2 явно.")
-    return found[0]
+    found = list(Path(os.environ["APPDATA"], "Anki2").glob("*/collection.anki2"))
+    if not found:
+        raise SystemExit("Профиль Anki не найден. Открой Anki один раз (создастся профиль), закрой его и запусти update.bat снова.")
+    path = max(found, key=lambda p: p.stat().st_mtime)      # several profiles: the one used last
+    print("профиль Anki:", path.parent.name)
+    return path
 
 
 def backup(path: Path) -> Path:
@@ -122,5 +124,5 @@ def apply(path: Path) -> None:
 
 if __name__ == "__main__":
     if anki_running():
-        raise SystemExit("Anki запущен — закрой его и запусти снова.")
+        raise SystemExit("Anki запущен — закрой его (и в трее тоже) и запусти update.bat снова.")
     apply(Path(sys.argv[1]) if len(sys.argv) > 1 else find_collection())
