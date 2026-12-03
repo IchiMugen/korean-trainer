@@ -92,32 +92,45 @@ def order_key(card) -> str:
     return card.note()["Sort"]                             # "LL-P-III": lesson, Khorikov phase, item
 
 
+def apply_to(col) -> str:
+    """Import the lessons into an open collection (from apply() or from the add-on inside Anki); returns a report."""
+    msgs = []
+
+    def say(*a):
+        msgs.append(" ".join(str(x) for x in a))
+
+    if not APKG.exists():
+        raise SystemExit("Сначала собери колоду: python build_lessons.py")
+    before = studied(col)
+    col.import_anki_package(ImportAnkiPackageRequest(
+        package_path=str(APKG),
+        options=ImportAnkiPackageOptions(with_scheduling=False, merge_notetypes=True,
+                                         update_notes=UPDATE_ALWAYS, update_notetypes=UPDATE_ALWAYS)))
+    did = col.decks.id_for_name(DECK)
+    q = " or ".join(f'"note:{m}"' for m in MODELS)
+    cids = list(col.find_cards(q))
+    col.set_deck(cids, did)
+    ensure_preset(col, did)
+    new = [col.get_card(c) for c in col.find_cards(f"({q}) is:new")]
+    new.sort(key=order_key)
+    col.sched.reposition_new_cards([c.id for c in new], starting_from=0, step_size=1,
+                                   randomize=False, shift_existing=False)
+    after = studied(col)
+    changed = [c for c in before if before[c] != after.get(c)]
+    assert not changed, f"прогресс изменился у {len(changed)} карточек!"
+    lessons = sorted({c.note()["Lesson"] for c in new})
+    say(f"колода «{DECK}»: {len(cids)} карточек, новых {len(new)}, уроки {', '.join(lessons)}; "
+          f"прогресс всех колод не изменился ({len(before)} изученных карточек)")
+    return chr(10).join(msgs)
+
+
 def apply(path: Path) -> None:
     if not APKG.exists():
         raise SystemExit("Сначала собери колоду: python build_lessons.py")
     print("резервная копия:", backup(path))
     col = Collection(str(path))
     try:
-        before = studied(col)
-        col.import_anki_package(ImportAnkiPackageRequest(
-            package_path=str(APKG),
-            options=ImportAnkiPackageOptions(with_scheduling=False, merge_notetypes=True,
-                                             update_notes=UPDATE_ALWAYS, update_notetypes=UPDATE_ALWAYS)))
-        did = col.decks.id_for_name(DECK)
-        q = " or ".join(f'"note:{m}"' for m in MODELS)
-        cids = list(col.find_cards(q))
-        col.set_deck(cids, did)
-        ensure_preset(col, did)
-        new = [col.get_card(c) for c in col.find_cards(f"({q}) is:new")]
-        new.sort(key=order_key)
-        col.sched.reposition_new_cards([c.id for c in new], starting_from=0, step_size=1,
-                                       randomize=False, shift_existing=False)
-        after = studied(col)
-        changed = [c for c in before if before[c] != after.get(c)]
-        assert not changed, f"прогресс изменился у {len(changed)} карточек!"
-        lessons = sorted({c.note()["Lesson"] for c in new})
-        print(f"колода «{DECK}»: {len(cids)} карточек, новых {len(new)}, уроки {', '.join(lessons)}; "
-              f"прогресс всех колод не изменился ({len(before)} изученных карточек)")
+        print(apply_to(col))
     finally:
         col.close()
 
