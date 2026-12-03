@@ -223,6 +223,14 @@ def sort_key(lesson: int, phase: str, i: int) -> str:
 SRC_LABEL = "учебный пример (составлен для базы) · перевод: агент"
 
 
+def nasal_hint(ko: str) -> str:
+    """Word-initial ㄴ/ㅁ are denasalized in Seoul speech: the voice sounds like «д»/«б». Say so on the card."""
+    first = next((ch for ch in ko if H.is_syl(ch)), "")
+    cho = H.split(first)[0] if first else ""
+    return {"ㄴ": "В начале слова ㄴ звучит почти как «д» — так говорят корейцы; пишется и читается «н».",
+            "ㅁ": "В начале слова ㅁ звучит почти как «б» — так говорят корейцы; пишется и читается «м»."}.get(cho, "")
+
+
 def collect(lessons):
     check(lessons)
     kl = known_letters(lessons)
@@ -239,11 +247,12 @@ def collect(lessons):
             how = H.transcribe(ko)
             traps = " | ".join(H.trap_readings(ko, known, finals)).replace(" | ", "|")
             notes.append(genanki.Note(TASK_MODEL, ["чтение", "Как читается?", f"<div class=big>{e(ko)}</div>", e(traps),
-                                                   f"<div class=ru>{e(how)}</div>" + (f"<div class=exru>{e(ru)}</div>" if ru else ""),
+                                                   f"<div class=ru>{e(how)}</div>" + (f"<div class=exru>{e(ru)}</div>" if ru else "") +
+                                                   (f"<div class=note>{e(nasal_hint(ko))}</div>" if nasal_hint(ko) else ""),
                                                    audio(ko), str(n), "", sort_key(n, "reading", i)], guid=guid(n, "read", ko)))
         for i, w in enumerate(L.WORDS):
             ko, ru, note = w
-            tr = f"<span class=tr>[{e(H.transcribe(ko))}]</span>" + (f" {e(note)}" if note else "")
+            tr = f"<span class=tr>[{e(H.transcribe(ko))}]</span>" + (f" {e(note)}" if note else "") +                  (f" {e(nasal_hint(ko))}" if nasal_hint(ko) else "")
             traps = "|".join(H.trap_spellings(ko, known, finals))
             for phase, ko_ru, ru_ko in (("word_ro", "1", ""), ("word_ru", "", "1")):
                 notes.append(genanki.Note(WORD_MODEL, [e(ko), e(ru), "", "", "", audio(ko), "", tr, str(n), "слово урока",
