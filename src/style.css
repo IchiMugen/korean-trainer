@@ -690,12 +690,13 @@ mark {
 .lt-refbtn { margin-left: auto; float: right; border: 0; background: transparent; cursor: pointer; font-size: 18px;
   line-height: 1; padding: 2px 4px; opacity: .75; }
 .lt-refbtn:hover { opacity: 1; }
-.lt-ref-ov { position: fixed; inset: 0; z-index: 9999; display: flex; flex-direction: column;
+.lt-ref-ov { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; box-sizing: border-box; z-index: 9999;
+  display: flex; flex-direction: column; overflow: hidden;
   background: var(--bg, #1a1a1c); color: var(--text, #eceefe); text-align: left; }
-.lt-ref-bar { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px;
+.lt-ref-bar { flex: none; box-sizing: border-box; width: 100%; display: flex; align-items: center; justify-content: space-between; padding: 10px 14px;
   border-bottom: 1px solid var(--hair, rgba(255, 255, 255, .12)); font-size: 16px; }
 .lt-ref-x { border: 0; background: transparent; color: inherit; font-size: 20px; cursor: pointer; padding: 2px 8px; }
-.lt-ref-body { flex: 1; overflow-y: auto; padding: 8px 16px 24px; font-size: 15px; line-height: 1.5; }
+.lt-ref-body { flex: 1; min-width: 0; overflow-y: auto; overflow-x: hidden; overflow-wrap: anywhere; box-sizing: border-box; padding: 8px 16px 24px; font-size: 15px; line-height: 1.5; }
 .lt-ref-body h4 { margin: 18px 0 4px; font-size: 17px; }
 .lt-ref-body h5 { margin: 12px 0 2px; font-size: 15px; opacity: .9; }
 .lt-ref-body p { margin: 4px 0; }
