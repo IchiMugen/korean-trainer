@@ -140,6 +140,9 @@ def main() -> int:
             if seen[k] <= 2:
                 keep.append(n)
         notes = keep
+    if os.environ.get("ONLY"):   # ONLY="09-6-007 08-6-012": just these sort keys
+        only = set(os.environ["ONLY"].split())
+        notes = [n for n in notes if (n.fields[8] if n.model.model_id == B.TASK_MODEL_ID else n.fields[10]) in only]
     for n in notes:
         model = n.model
         f = dict(zip([x["name"] for x in model.fields], n.fields))
