@@ -50,7 +50,7 @@ setTimeout(function () {
   var tiles = [].slice.call(document.querySelectorAll('.lt-tiles .lt-tile'));
   if (tiles.length && document.querySelector('.lt-jamo')) {
     log('jamo:' + tiles.length);
-    var seq = JAMO.slice(); if (!RIGHT) seq.reverse();
+    var seq = JAMO.slice(); if (!RIGHT) { seq.reverse(); if (seq.join('') === JAMO.join('')) seq.pop(); }   // 눈 밥 국: reversed = same word
     seq.forEach(function (w) { var b = tiles.find(function (x) { return x.textContent === w && !x.classList.contains('is-used'); }); if (b) b.click(); else log('no-tile:' + w); });
     click('#et-check'); return;
   }
