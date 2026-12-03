@@ -122,7 +122,38 @@
     pattern: 'ОБРАЗЕЦ', exercise: 'УПРАЖНЕНИЕ', text: 'ТЕКСТ' };
   function head(label) {
     return '<section class="et-glass et-prompt et-in"><div class="et-label">' + chip('УРОК ' + LESSON) + ' ' + chip(CHIP[KIND] || '') +
-      ' ' + esc(label) + '</div>';
+      ' ' + esc(label) + (document.getElementById('lt-ref') ? REFBTN : '') + '</div>';
+  }
+
+  /* ---------- reference: the rules of every lesson up to this one (📖 on the card) ---------- */
+  var REFBTN = '<button type="button" class="lt-refbtn" title="Справочник: правила уроков">📖</button>';
+  function openRef() {
+    var src = document.getElementById('lt-ref');
+    if (!src || document.querySelector('.lt-ref-ov')) return;
+    var ov = document.createElement('div');
+    ov.className = 'lt-ref-ov';
+    ov.innerHTML = '<div class="lt-ref-bar"><b>Справочник</b><button type="button" class="lt-ref-x" title="Закрыть">✕</button></div>' +
+      '<div class="lt-ref-body">' + src.innerHTML + '</div>';
+    Array.prototype.forEach.call(ov.querySelectorAll('.lt-ref-lesson'), function (sec) {
+      if (+sec.getAttribute('data-lesson') > LESSON) sec.parentNode.removeChild(sec);   // only what has been reached
+    });
+    document.body.appendChild(ov);
+    var cur = ov.querySelector('[data-lesson="' + LESSON + '"]');
+    if (cur) ov.querySelector('.lt-ref-body').scrollTop = cur.offsetTop - 44;
+  }
+  if (!window.__ltRefBound) {
+    window.__ltRefBound = true;
+    document.addEventListener('click', function (ev) {
+      var t = ev.target;
+      if (!t || !t.closest) return;
+      if (t.closest('.lt-refbtn')) { ev.preventDefault(); ev.stopPropagation(); openRef(); return; }
+      if (t.closest('.lt-ref-x')) { ev.preventDefault(); ev.stopPropagation(); var o = document.querySelector('.lt-ref-ov'); if (o) o.parentNode.removeChild(o); return; }
+      if (t.closest('.lt-ref-ov')) ev.stopPropagation();   // reading the reference never answers the card
+    }, true);
+    document.addEventListener('keydown', function (ev) {
+      var o = document.querySelector('.lt-ref-ov');
+      if (o && ev.key === 'Escape') { ev.stopPropagation(); o.parentNode.removeChild(o); }
+    }, true);
   }
   function mountAudio() {
     var src = document.getElementById('et-audio-src'), slot = document.getElementById('lt-audio');

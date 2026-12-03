@@ -57,8 +57,23 @@ AUDIO = '<div id="et-audio-src">{{Audio}}</div>'
 EX_AUDIO = '<div id="lt-exaudio-src" hidden>{{ExAudio}}</div>'
 
 
+REF_HTML = ""   # filled by main(): the theory of every lesson, for the 📖 reference button
+
+
+def reference(lessons) -> str:
+    e = html.escape
+    out = []
+    for L in lessons:
+        parts = "".join(f"<div class=lt-ref-rule><h5>{e(t)}</h5>{body}</div>" for t, body in L.THEORY)
+        letters = " ".join(L.LETTERS or L.FINALS)
+        out.append(f'<section class=lt-ref-lesson data-lesson="{L.LESSON}" id="lt-ref-{L.LESSON}">'
+                   f"<h4>Урок {L.LESSON}. {e(L.TITLE)}</h4>" + (f"<p class=lt-ref-letters>{e(letters)}</p>" if letters else "") +
+                   parts + "</section>")
+    return '<div id="lt-ref" hidden>' + "".join(out) + "</div>"
+
+
 def card(data: str, side: str, model: str, direction: str = "", audio: bool = False) -> str:
-    return (data + (AUDIO if audio else "") +
+    return (data + REF_HTML + (AUDIO if audio else "") +
             f'<div class="et" id="et-root" data-side="{side}" data-model="{model}" data-dir="{direction}"></div>'
             "<script>%%SCRIPT%%</script>")
 
@@ -224,11 +239,19 @@ SRC_LABEL = "учебный пример (составлен для базы) ·
 
 
 def nasal_hint(ko: str) -> str:
-    """Word-initial ㄴ/ㅁ are denasalized in Seoul speech: the voice sounds like «д»/«б». Say so on the card."""
-    first = next((ch for ch in ko if H.is_syl(ch)), "")
-    cho = H.split(first)[0] if first else ""
-    return {"ㄴ": "В начале слова ㄴ звучит почти как «д» — так говорят корейцы; пишется и читается «н».",
-            "ㅁ": "В начале слова ㅁ звучит почти как «б» — так говорят корейцы; пишется и читается «м»."}.get(cho, "")
+    """Word-initial ㄴ/ㅁ are denasalized in Seoul speech: the voice sounds like «д»/«б». Shown on every card
+    with such a (first) word, with the transliteration of what you hear."""
+    word = re.sub(r"[^가-힣]", "", (ko.split() or [""])[0])
+    if not word:
+        return ""
+    cho = H.split(word[0])[0]
+    if cho not in ("ㄴ", "ㅁ"):
+        return ""
+    tr = H.transcribe(word)
+    heard = {"ㄴ": "д", "ㅁ": "б"}[cho] + tr[1:]
+    sound, letter = {"ㄴ": ("«д»", "н"), "ㅁ": ("«б»", "м")}[cho]
+    return (f"На слух ≈ «{heard}»: в начале слова {cho} звучит почти как {sound} — так говорят корейцы. "
+            f"Пишется и читается «{tr}» ({letter}).")
 
 
 def collect(lessons):
@@ -261,13 +284,15 @@ def collect(lessons):
         for i, (ko, ru, src) in enumerate(L.PATTERNS):
             notes.append(genanki.Note(TASK_MODEL, ["речевой образец", "", f"<div class=big>{e(ko)}</div>", "",
                                                    f"<div class=ru>{e(ru)}</div>",
-                                                   audio(ko), str(n), f"[{H.transcribe(ko)}] · " + SRC_LABEL, sort_key(n, "pattern", i)],
+                                                   audio(ko), str(n), f"[{H.transcribe(ko)}] · " + (nasal_hint(ko) + " · " if nasal_hint(ko) else "") + SRC_LABEL,
+                                                   sort_key(n, "pattern", i)],
                                       guid=guid(n, "pattern", ko)))
         for i, (kind, task, ans, full, ru, expl, src) in enumerate(L.EXERCISES):
             phase = "translate" if kind == "Перевод" else "exercise"
             label = {"Перевод": "переведите на корейский"}.get(kind, kind.lower())
             back = (f"<div class=ex>{e(full)}</div><div class=exru>[{e(H.transcribe(full))}] {e(ru)}</div>" +
-                    (f"<div class=note>{e(expl)}</div>" if expl else ""))
+                    (f"<div class=note>{e(expl)}</div>" if expl else "") +
+                    (f"<div class=note>{e(nasal_hint(full))}</div>" if nasal_hint(full) else ""))
             notes.append(genanki.Note(TASK_MODEL, [label, "", f"<div class=task>{e(task)}</div>", e(ans), back, audio(full), str(n),
                                                    SRC_LABEL, sort_key(n, phase, i)], guid=guid(n, "ex", kind, task)))
         for i, (title, ko_lines, ru_lines, src) in enumerate(L.TEXTS):
@@ -286,7 +311,10 @@ def main(argv):
         words = sum(len(L.WORDS) for L in lessons)
         print(f"OK: {len(lessons)} уроков, {words} слов — все буквы пройдены к своему уроку, чтения по правилам")
         return
-    global WORD_MODEL, TASK_MODEL
+    global WORD_MODEL, TASK_MODEL, REF_HTML
+    REF_HTML = reference(lessons)
+    if "{{" in REF_HTML:
+        raise SystemExit("reference contains '{{'")
     print("собираю колоду «Korean Trainer»...", flush=True)
     WORD_MODEL, TASK_MODEL = make_models(make_pool(lessons))
     notes = collect(lessons)
